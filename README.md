@@ -3,7 +3,11 @@
 > 数据分析综合实训 · 实验项目二 · 2026-09
 > Python / Pandas / NumPy / scikit-learn / LightGBM / XGBoost / Matplotlib / Seaborn
 
-**在线分析报告（点开即看）**：[report/analysis_report.html](report/analysis_report.html)　|　**完整运行结果**：[report/notebook运行记录.pdf](report/notebook运行记录.pdf)
+## 📊 在线看板（点开交互）
+
+**[交互式数据看板](index.html)** — KPI 卡片、可切换的模型对比图（AUC/F1）、可点击的风险分层环形图，零外部依赖，点开即用。
+
+**在线分析报告**：[report/analysis_report.html](report/analysis_report.html)　|　**完整运行结果**：[report/notebook运行记录.pdf](report/notebook运行记录.pdf)
 
 | 独立用户 | 真实流失率 | 最优 AUC | 高风险用户 |
 |:---:|:---:|:---:|:---:|
@@ -120,6 +124,7 @@ LightGBM 单模型测试集表现：Accuracy 0.8653 / Precision 0.0778 / Recall 
 
 ```
 churn-prediction/
+├── index.html                      # 交互式数据看板（项目门户）
 ├── README.md                       # 项目说明（本文件，含内嵌图表）
 ├── requirements.txt                # 依赖清单
 ├── notebooks/
