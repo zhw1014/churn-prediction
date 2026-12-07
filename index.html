@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电商用户流失预测 · 交互式数据看板</title>
+<style>
+:root{
+  --bg:#0a1621; --bg2:#0f2331; --card:#142b3a; --card-hi:#1a3546;
+  --line:rgba(46,196,166,.20); --text:#e6f1f3; --muted:#8fa7b1;
+  --teal:#2ec4a6; --coral:#ff7a5c; --amber:#ffc85c; --blue:#5b9bd5; --green:#3ecf8e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(1200px 620px at 12% -8%,#15394a 0%,var(--bg) 58%);
+  color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:0 26px 70px}
+a{color:inherit;text-decoration:none}
+
+/* header */
+header{padding:46px 0 30px;border-bottom:1px solid var(--line);margin-bottom:30px}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:.22em;color:var(--teal);
+  border:1px solid var(--line);border-radius:20px;padding:5px 14px;margin-bottom:16px}
+h1{font-size:clamp(26px,4vw,40px);font-weight:750;letter-spacing:-.5px;line-height:1.25}
+h1 span{color:var(--teal)}
+.sub{color:var(--muted);font-size:14px;margin-top:12px;max-width:720px}
+.nav{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;
+  padding:9px 17px;border-radius:8px;border:1px solid var(--line);color:var(--text);
+  background:rgba(46,196,166,.08);transition:.2s;cursor:pointer}
+.btn:hover{background:rgba(46,196,166,.18);border-color:var(--teal);transform:translateY(-1px)}
+.btn.primary{background:var(--teal);color:#06231d;border-color:var(--teal)}
+.btn.primary:hover{background:#48d8b9}
+
+/* section title */
+.sec-title{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:700;margin:34px 0 16px}
+.sec-title::before{content:"";width:4px;height:17px;background:var(--teal);border-radius:3px}
+.sec-note{font-size:12px;color:var(--muted);font-weight:400;margin-left:auto}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi{background:linear-gradient(155deg,var(--card-hi),var(--card));border:1px solid var(--line);
+  border-radius:14px;padding:20px 22px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-24px;top:-24px;width:96px;height:96px;
+  border-radius:50%;background:radial-gradient(circle,rgba(46,196,166,.16),transparent 70%)}
+.kpi .k-label{font-size:12px;color:var(--muted);letter-spacing:.05em}
+.kpi .k-val{font-size:34px;font-weight:760;line-height:1.15;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.kpi .k-val small{font-size:16px;font-weight:600;color:var(--muted);margin-left:3px}
+.kpi .k-foot{font-size:11.5px;color:var(--muted)}
+.kpi.c2 .k-val{color:var(--blue)} .kpi.c3 .k-val{color:var(--teal)} .kpi.c4 .k-val{color:var(--coral)}
+
+/* panels */
+.grid-main{display:grid;grid-template-columns:1.75fr 1fr;gap:18px}
+.grid-sub{display:grid;grid-template-columns:1.35fr 1fr;gap:18px}
+.panel{background:linear-gradient(160deg,rgba(26,53,70,.9),rgba(20,43,58,.9));
+  border:1px solid var(--line);border-radius:14px;padding:22px 24px 18px}
+.panel h3{font-size:15px;font-weight:700;margin-bottom:3px}
+.panel .desc{font-size:12px;color:var(--muted);margin-bottom:14px}
+.panel svg{display:block;width:100%;height:auto;overflow:visible}
+
+/* tabs */
+.tabs{display:inline-flex;gap:4px;background:rgba(0,0,0,.22);border-radius:9px;padding:4px;margin-bottom:6px}
+.tab{font-size:12px;font-weight:600;color:var(--muted);padding:6px 15px;border-radius:6px;
+  cursor:pointer;border:none;background:transparent;transition:.18s}
+.tab.on{background:var(--teal);color:#06231d}
+
+/* risk detail */
+.risk-detail{margin-top:10px;border-top:1px solid var(--line);padding-top:14px;min-height:112px}
+.risk-detail .rd-name{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.rd-stats{display:flex;gap:22px;margin:10px 0 8px}
+.rd-stats div{font-size:12px;color:var(--muted)}
+.rd-stats b{display:block;font-size:20px;color:var(--text);font-variant-numeric:tabular-nums}
+.rd-strategy{font-size:12px;color:var(--muted);line-height:1.7}
+.rd-strategy em{font-style:normal;color:var(--teal)}
+.legend-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);
+  padding:5px 8px;border-radius:6px;cursor:pointer;transition:.15s}
+.legend-row:hover,.legend-row.on{background:rgba(255,255,255,.06);color:var(--text)}
+.legend-row b{margin-left:auto;color:var(--text);font-variant-numeric:tabular-nums}
+
+/* insight */
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.insight{background:rgba(20,43,58,.72);border:1px solid var(--line);border-left:3px solid var(--teal);
+  border-radius:10px;padding:16px 18px}
+.insight:nth-child(2){border-left-color:var(--amber)}
+.insight:nth-child(3){border-left-color:var(--coral)}
+.insight .i-t{font-size:13px;font-weight:700;margin-bottom:6px}
+.insight .i-d{font-size:12px;color:var(--muted);line-height:1.75}
+
+/* note + footer */
+.note{font-size:12px;color:var(--muted);line-height:1.9;background:rgba(20,43,58,.55);
+  border:1px dashed var(--line);border-radius:10px;padding:16px 20px;margin-top:26px}
+.note b{color:var(--text)}
+footer{border-top:1px solid var(--line);margin-top:32px;padding-top:20px;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+footer a{color:var(--teal)} footer a:hover{text-decoration:underline}
+
+/* tooltip */
+#tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .12s;z-index:99;
+  background:#071a24;border:1px solid var(--line);border-radius:8px;padding:9px 12px;
+  font-size:12px;box-shadow:0 8px 28px rgba(0,0,0,.5);white-space:nowrap}
+#tip b{color:var(--teal)}
+#tip .tv{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+
+@media(max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid-main,.grid-sub,.insights{grid-template-columns:1fr}
+}
+@media(max-width:560px){.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">DATA ANALYTICS · PROJECT DASHBOARD</span>
+  <h1>电商用户<span>流失预测</span>与分层干预<br>交互式数据看板</h1>
+  <p class="sub">基于淘宝 UserBehavior 行为日志，在流失发生前识别高风险群体，并将预测概率转化为可执行的运营分层策略。所有指标均来自课程实验二真实运行结果。</p>
+  <div class="nav">
+    <a class="btn primary" href="report/analysis_report.html">📄 在线分析报告</a>
+    <a class="btn" href="https://github.com/zhw1014/churn-prediction">&#128279; GitHub 仓库</a>
+    <a class="btn" href="report/notebook运行记录.pdf">&#128196; 完整运行记录</a>
+  </div>
+</header>
+
+<div class="sec-title">核心指标 <span class="sec-note">10,202 名独立用户 · 104 万条行为记录 · 2017-11-25 ~ 12-03</span></div>
+<div class="kpis">
+  <div class="kpi c1"><div class="k-label">独立用户</div><div class="k-val">10,202</div><div class="k-foot">分层抽样后建模样本</div></div>
+  <div class="kpi c2"><div class="k-label">真实流失率</div><div class="k-val">2.85<small>%</small></div><div class="k-foot">正负样本 233 : 7,927</div></div>
+  <div class="kpi c3"><div class="k-label">最优 AUC</div><div class="k-val">0.7418</div><div class="k-foot">XGBoost · F1 0.1585</div></div>
+  <div class="kpi c4"><div class="k-label">高风险用户</div><div class="k-val">247</div><div class="k-foot">占比 2.42% · 优先干预</div></div>
+</div>
+
+<div class="sec-title">模型表现与用户分层 <span class="sec-note">点击切换指标 / 点击分层查看详情</span></div>
+<div class="grid-main">
+  <div class="panel">
+    <h3>四模型性能对比</h3>
+    <div class="desc">5 折网格搜索 + 1:1 下采样平衡，测试集评估</div>
+    <div class="tabs">
+      <button class="tab on" data-metric="auc">AUC</button>
+      <button class="tab" data-metric="f1">F1</button>
+    </div>
+    <svg id="modelChart" viewBox="0 0 720 320" role="img" aria-label="四模型性能对比柱状图"></svg>
+  </div>
+  <div class="panel">
+    <h3>全量用户风险分层</h3>
+    <div class="desc">最优模型预测概率 → 三级分层</div>
+    <svg id="riskChart" viewBox="0 0 300 232" role="img" aria-label="风险分层环形图"></svg>
+    <div id="riskLegend"></div>
+    <div class="risk-detail" id="riskDetail"></div>
+  </div>
+</div>
+
+<div class="sec-title">特征与样本结构 <span class="sec-note">鼠标悬停查看数值</span></div>
+<div class="grid-sub">
+  <div class="panel">
+    <h3>核心特征重要性 Top 5</h3>
+    <div class="desc">LightGBM 特征分裂次数 · 高频浏览未转化是流失征兆</div>
+    <svg id="featChart" viewBox="0 0 660 268" role="img" aria-label="特征重要性横向柱状图"></svg>
+  </div>
+  <div class="panel">
+    <h3>分层抽样与标签分布</h3>
+    <div class="desc">按购买频次 1:2:1 分层 · 类别高度不平衡</div>
+    <svg id="sampleChart" viewBox="0 0 470 140" role="img" aria-label="流失标签分布堆叠条"></svg>
+    <svg id="sampleBar" viewBox="0 0 470 128" role="img" aria-label="分层抽样柱状图"></svg>
+  </div>
+</div>
+
+<div class="sec-title">方法亮点</div>
+<div class="insights">
+  <div class="insight"><div class="i-t">01 · 时间窗口防泄漏</div><div class="i-d">以前 7 天为特征期、后 2 天为判断期，仅用特征期构造特征，判断期只生成标签，杜绝信息泄漏。</div></div>
+  <div class="insight"><div class="i-t">02 · 类别不平衡校正</div><div class="i-d">流失率仅 2.85%，全预测"不流失"即有 97% 准确率。故采用 AUC / F1 评价，并做 1:1 下采样与 class_weight 校正。</div></div>
+  <div class="insight"><div class="i-t">03 · F1 阈值寻优</div><div class="i-d">在 0.50~0.95 区间以 0.02 步长搜索最优分类阈值，XGBoost 阈值 0.64 时 F1 达 0.1585。</div></div>
+</div>
+
+<div class="note">
+  <b>数据说明：</b>原始数据含用户标识且体积较大（约 104 万条记录），出于隐私与体积考虑未随仓库提供；代码中的 <code>file_path</code> 需指向本地数据。<br>
+  <b>可复现性：</b>抽样随机种子 2026、建模随机种子 42，固定参数保证结果可复现。完整代码见 Notebook，全部运行结果见 PDF。
+</div>
+
+<footer>
+  <span>数据分析综合实训 · 实验项目二 · 2026-09　|　Python · Pandas · scikit-learn · XGBoost</span>
+  <span><a href="https://github.com/zhw1014/churn-prediction">项目仓库</a> · <a href="report/analysis_report.html">分析报告</a></span>
+</footer>
+</div>
+
+<div id="tip"></div>
+
+<script>
+/* ---------- 通用工具 ---------- */
+var NS="http://www.w3.org/2000/svg";
+function E(tag,attrs,parent){var n=document.createElementNS(NS,tag);for(var k in attrs)n.setAttribute(k,attrs[k]);if(parent)parent.appendChild(n);return n;}
+function txt(parent,x,y,s,attrs){var t=E("text",Object.assign({x:x,y:y,fill:"#8fa7b1","font-size":"11"},attrs||{}),parent);t.textContent=s;return t;}
+var tip=document.getElementById("tip");
+function showTip(html,e){tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+15,window.innerWidth-230)+"px";tip.style.top=(e.clientY-12)+"px";}
+function hideTip(){tip.style.opacity=0;}
+function hover(node,html){node.addEventListener("mouseenter",function(e){showTip(html,e);});node.addEventListener("mousemove",function(e){showTip(html,e);});node.addEventListener("mouseleave",hideTip);}
+
+var C={teal:"#2ec4a6",coral:"#ff7a5c",amber:"#ffc85c",blue:"#5b9bd5",green:"#3ecf8e",muted:"#8fa7b1"};
+var MODELS=[
+  {n:"Logistic\nRegression",short:"LR",auc:0.7061,f1:0.1213,th:0.52},
+  {n:"Random\nForest",short:"RF",auc:0.7397,f1:0.1488,th:0.66},
+  {n:"XGBoost",short:"XGB",auc:0.7418,f1:0.1585,th:0.64},
+  {n:"LightGBM",short:"LGB",auc:0.6977,f1:0.1270,th:0.60}
+];
+
+/* ---------- 图1 模型对比 ---------- */
+function drawModel(metric){
+  var svg=document.getElementById("modelChart");svg.innerHTML="";
+  var L=48,R=14,T=16,B=54,W=720-14,H=320-14,iw=W-L-R,ih=H-T-B;
+  var isAuc=metric==="auc";
+  var min=isAuc?0.65:0, max=isAuc?0.78:0.18;
+  var ticks=isAuc?[0.65,0.68,0.71,0.74,0.77]:[0,0.04,0.08,0.12,0.16];
+  ticks.forEach(function(v){
+    var y=T+ih-(v-min)/(max-min)*ih;
+    E("line",{x1:L,y1:y,x2:L+iw,y2:y,stroke:"rgba(255,255,255,.08)","stroke-width":1},svg);
+    txt(svg,L-9,y+4,v.toFixed(isAuc?2:2),{"text-anchor":"end","font-size":"10.5"});
+  });
+  if(isAuc){ // 0.7 基准线
+    var yb=T+ih-(0.7-min)/(max-min)*ih;
+    E("line",{x1:L,y1:yb,x2:L+iw,y2:yb,stroke:C.muted,"stroke-width":1,"stroke-dasharray":"4 4",opacity:.55},svg);
+    txt(svg,L+iw-2,yb-6,"0.7 基准",{"text-anchor":"end","font-size":"10",fill:C.muted});
+  }
+  var slot=iw/MODELS.length, bw=Math.min(64,slot*0.5);
+  MODELS.forEach(function(d,i){
+    var v=d[metric];
+    var h=(v-min)/(max-min)*ih, x=L+slot*(i+0.5)-bw/2, y=T+ih-h;
+    var best=(i===2);
+    var color=best?(isAuc?C.teal:C.coral):(i===1?C.blue:"rgba(143,167,177,.45)");
+    var g=E("g",{},svg);
+    var rect=E("rect",{x:x,y:y,width:bw,height:h,rx:5,fill:color,opacity:.92,style:"cursor:pointer"},g);
+    hover(rect,"<b>"+d.n.replace("\n"," ")+"</b><br>"+metric.toUpperCase()+" <span class='tv'>"+v.toFixed(4)+"</span><br>最佳阈值 "+d.th+(best?"<br>✅ 本指标最优":""));
+    txt(g,x+bw/2,y-9,v.toFixed(4),{"text-anchor":"middle","font-size":"12","font-weight":"700",fill:best?color:"#e6f1f3"});
+    var lines=d.n.split("\n");
+    lines.forEach(function(ln,k){txt(g,x+bw/2,T+ih+18+k*13,ln,{"text-anchor":"middle","font-size":"11",fill:"#8fa7b1"});});
+  });
+}
+document.querySelectorAll(".tab").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("on");});
+    b.classList.add("on");drawModel(b.dataset.metric);
+  });
+});
+drawModel("auc");
+
+/* ---------- 图2 风险分层环形图 ---------- */
+var RISK=[
+  {name:"高风险流失",range:"P ≥ 0.7",pct:2.42,cnt:"247",color:C.coral,strategy:"站外唤醒、专属召回优惠券，优先投入资源"},
+  {name:"中风险摇摆",range:"0.4 ≤ P < 0.7",pct:35.82,cnt:"3,654",color:C.amber,strategy:"场景刺激、个性化推荐、内容触达，持续培育"},
+  {name:"低风险留存",range:"P < 0.4",pct:61.76,cnt:"6,300",color:C.green,strategy:"服务升级、会员权益维护，控制成本"}
+];
+function polar(cx,cy,r,deg){var a=(deg-90)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function arc(cx,cy,rO,rI,a0,a1){
+  var p1=polar(cx,cy,rO,a0),p2=polar(cx,cy,rO,a1),p3=polar(cx,cy,rI,a1),p4=polar(cx,cy,rI,a0);
+  var lg=(a1-a0)>180?1:0;
+  return "M"+p1[0]+" "+p1[1]+" A"+rO+" "+rO+" 0 "+lg+" 1 "+p2[0]+" "+p2[1]+" L"+p3[0]+" "+p3[1]+" A"+rI+" "+rI+" 0 "+lg+" 0 "+p4[0]+" "+p4[1]+" Z";
+}
+var cx=150,cy=112,rO=92,rI=60,sel=0;
+var riskSvg=document.getElementById("riskChart");
+function drawRisk(){
+  riskSvg.innerHTML="";var a=0;
+  RISK.forEach(function(d,i){
+    var a1=a+d.pct/100*360;
+    var path=E("path",{d:arc(cx,cy,rO,rI,a,a1),fill:d.color,opacity:(sel===i?1:.42),style:"cursor:pointer;transition:opacity .2s"},riskSvg);
+    hover(path,"<b>"+d.name+"</b><br>"+d.cnt+" 人 · "+d.pct.toFixed(2)+"%<br>"+d.range);
+    path.addEventListener("click",function(){sel=i;drawRisk();showDetail();});
+    a=a1;
+  });
+  var t1=txt(riskSvg,cx,cy-4,(sel===0?RISK[0].pct.toFixed(2)+"%":"10,202"),{"text-anchor":"middle","font-size":"25","font-weight":"700",fill:"#e6f1f3"});
+  txt(riskSvg,cx,cy+18,(sel===0?"高风险占比":"全量用户"),{"text-anchor":"middle","font-size":"11",fill:"#8fa7b1"});
+}
+function showDetail(){
+  var d=RISK[sel],box=document.getElementById("riskDetail");
+  box.innerHTML='<div class="rd-name"><span class="dot" style="background:'+d.color+'"></span>'+d.name+'</div>'+
+    '<div class="rd-stats"><div>人数<b>'+d.cnt+'</b></div><div>占比<b>'+d.pct.toFixed(2)+'%</b></div><div>概率区间<b style="font-size:13px">'+d.range+'</b></div></div>'+
+    '<div class="rd-strategy"><em>干预策略：</em>'+d.strategy+'</div>';
+  document.querySelectorAll(".legend-row").forEach(function(el,i){el.classList.toggle("on",i===sel);});
+}
+(function(){
+  var lg=document.getElementById("riskLegend");
+  RISK.forEach(function(d,i){
+    var row=document.createElement("div");row.className="legend-row";
+    row.innerHTML='<span class="dot" style="background:'+d.color+'"></span>'+d.name+'<b>'+d.pct.toFixed(2)+'%</b>';
+    row.addEventListener("click",function(){sel=i;drawRisk();showDetail();});lg.appendChild(row);
+  });
+  drawRisk();showDetail();
+})();
+
+/* ---------- 图3 特征重要性 ---------- */
+(function(){
+  var svg=document.getElementById("featChart");svg.innerHTML="";
+  var data=[{n:"行为总次数",v:1428},{n:"浏览量",v:1244},{n:"浏览转加购率",v:1106},{n:"加购转购买率",v:815},{n:"活跃天数",v:652}];
+  var L=104,R=52,T=14,W=660-14,iw=W-L-R,rowH=48,max=1500;
+  data.forEach(function(d,i){
+    var y=T+i*rowH;
+    txt(svg,L-12,y+21,d.n,{"text-anchor":"end","font-size":"12","font-weight":"600",fill:"#e6f1f3"});
+    E("rect",{x:L,y:y+5,width:iw,height:22,rx:4,fill:"rgba(255,255,255,.05)"},svg);
+    var w=d.v/max*iw;
+    var color=[C.teal,C.blue,C.green,C.amber,C.muted][i];
+    var bar=E("rect",{x:L,y:y+5,width:w,height:22,rx:4,fill:color,opacity:.9,style:"cursor:pointer"},svg);
+    hover(bar,"<b>"+d.n+"</b><br>分裂次数 <span class='tv'>"+d.v+"</span>");
+    txt(svg,L+w+9,y+21,d.v,{"font-size":"11.5","font-weight":"700",fill:color});
+  });
+})();
+
+/* ---------- 图4 & 5 抽样与标签 ---------- */
+(function(){
+  var svg=document.getElementById("sampleChart");svg.innerHTML="";
+  var W=470-14,x=0,total=W;
+  var segs=[{v:97.15,c:C.green,l:"未流失 7,927"},{v:2.85,c:C.coral,l:"流失 233"}];
+  segs.forEach(function(s){
+    var w=total*s.v/100;
+    var r=E("rect",{x:x,y:16,width:w,height:34,fill:s.c,style:"cursor:pointer"},svg);
+    hover(r,"<b>"+s.l+"</b><br>占比 <span class='tv'>"+s.v.toFixed(2)+"%</span>");
+    if(s.v>8)txt(svg,x+w/2,38,s.v.toFixed(2)+"%",{"text-anchor":"middle","font-size":"11","font-weight":"700",fill:"#06231d"});
+    x+=w;
+  });
+  txt(svg,0,9,"流失标签分布（类别高度不平衡）",{"font-size":"11","font-weight":"600",fill:"#e6f1f3"});
+
+  var b=document.getElementById("sampleBar");b.innerHTML="";
+  var data=[{n:"高活跃",v:230,c:C.teal},{n:"中活跃",v:2763,c:C.blue},{n:"低活跃",v:7209,c:C.muted}];
+  var L=0,T=22,bw=100,max=7600,H=82;
+  txt(b,0,12,"分层抽样结果（共 10,202 人）",{"font-size":"11","font-weight":"600",fill:"#e6f1f3"});
+  data.forEach(function(d,i){
+    var x0=i*150+8,h=d.v/max*H,y=T+H-h;
+    var r=E("rect",{x:x0,y:y,width:bw,height:h,rx:4,fill:d.c,opacity:.9,style:"cursor:pointer"},b);
+    hover(r,"<b>"+d.n+"</b><br><span class='tv'>"+d.v.toLocaleString()+"</span> 人");
+    txt(b,x0+bw/2,y-5,d.v.toLocaleString(),{"text-anchor":"middle","font-size":"10.5","font-weight":"700",fill:d.c});
+    txt(b,x0+bw/2,T+H+15,d.n,{"text-anchor":"middle","font-size":"11",fill:"#8fa7b1"});
+  });
+})();
+</script>
+</body>
+</html>
