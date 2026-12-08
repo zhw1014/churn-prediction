@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""基于实验二真实结果重绘 6 张图表。所有数字来自 README.md 与课程实验报告。"""
+"""基于项目真实结果重绘 6 张图表。所有数字来自 README.md 与项目分析报告。"""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
