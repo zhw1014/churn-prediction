@@ -147,3 +147,7 @@ churn-prediction/
 5. 重绘图表：`python figures/redraw_charts.py`
 
 > 固定随机种子（抽样 2026、建模 42），保证结果可复现。
+
+**环境说明**：实测环境为 Python 3 + `lightgbm 4.6` + `xgboost 2.1`（版本见 `requirements.txt`）。
+
+> LightGBM 的网格搜索请保持 `n_jobs=1`。LightGBM 的兼容层会在导入时连带导入 dask，在 joblib 子进程（loky）中重新 import 时会因 dask/pandas 版本不兼容而抛 `BrokenProcessPool`；串行拟合的模型结果与并行一致，仅耗时略增。
