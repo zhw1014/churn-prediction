@@ -1,13 +1,13 @@
 # 电商用户流失预测与分层干预策略研究
 
-> 数据分析综合实训 · 实验项目二 · 2026-09
+> 电商用户流失预测与分层干预策略研究 · 2026-09
 > Python / Pandas / NumPy / scikit-learn / LightGBM / XGBoost / Matplotlib / Seaborn
 
 ## 📊 在线看板（点开交互）
 
 **[交互式数据看板](index.html)** — KPI 卡片、可切换的模型对比图（AUC/F1）、可点击的风险分层环形图，零外部依赖，点开即用。
 
-**在线分析报告**：[report/analysis_report.html](report/analysis_report.html)　|　**完整运行结果**：[report/notebook运行记录.pdf](report/notebook运行记录.pdf)
+**在线分析报告**：[report/analysis_report.html](report/analysis_report.html)　|　**完整运行结果**：[report/notebook完整输出.pdf](report/notebook完整输出.pdf)
 
 | 独立用户 | 真实流失率 | 最优 AUC | 高风险用户 |
 |:---:|:---:|:---:|:---:|
@@ -34,7 +34,7 @@
 
 ![分层抽样结果](figures/fig6_sampling_distribution.png)
 
-**说明**：原始数据集体积较大且含用户标识，出于体积与隐私考虑未随仓库提供。代码中的 `file_path` 需指向本地数据文件；运行逻辑与完整输出见 `report/notebook运行记录.pdf`。
+**说明**：原始数据集体积较大且含用户标识，出于体积与隐私考虑未随仓库提供。代码中的 `file_path` 需指向本地数据文件；运行逻辑与完整输出见 `report/notebook完整输出.pdf`。
 
 ## 三、方法流程
 
@@ -66,9 +66,9 @@
 - 类别不平衡校正：`class_weight='balanced'` / `scale_pos_weight`
 - 在 0.50~0.95 区间以 0.02 步长搜索 F1 最优分类阈值
 
-> 注：Notebook 保留了探索过程的多个 cell（含不同版本的特征列表与阈值设定）。最终指标以本 README 与 `report/notebook运行记录.pdf` 为准。
+> 注：Notebook 保留了探索过程的多个 cell（含不同版本的特征列表与阈值设定）。最终指标以本 README 与 `report/notebook完整输出.pdf` 为准。
 
-## 四、实验结果
+## 四、建模结果
 
 ### 四模型性能对比（测试集）
 
@@ -118,7 +118,7 @@ LightGBM 单模型测试集表现：Accuracy 0.8653 / Precision 0.0778 / Recall 
 | 图 5 | 流失标签分布（类别不平衡） | `figures/fig5_churn_distribution.png` |
 | 图 6 | 分层抽样结果 | `figures/fig6_sampling_distribution.png` |
 
-> 图表由 `figures/redraw_charts.py` 基于本 README 中已验证的实验结果生成；Notebook 运行过程的完整输出（含 ROC 曲线、混淆矩阵、相关性热力图）见 `report/notebook运行记录.pdf`。
+> 图表由 `figures/redraw_charts.py` 基于本 README 中已验证的建模结果生成；Notebook 运行过程的完整输出（含 ROC 曲线、混淆矩阵、相关性热力图）见 `report/notebook完整输出.pdf`。
 
 ## 六、项目结构
 
@@ -134,8 +134,8 @@ churn-prediction/
 │   └── fig1~fig6_*.png             # 6 张可视化图
 └── report/
     ├── analysis_report.html        # 在线分析报告（点开即看）
-    ├── 实验报告.docx               # 课程实验报告
-    └── notebook运行记录.pdf        # 完整代码与运行结果导出
+    ├── 项目分析报告.docx           # 完整项目分析报告
+    └── notebook完整输出.pdf        # 完整代码与运行结果导出
 ```
 
 ## 七、运行方式
