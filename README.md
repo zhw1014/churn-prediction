@@ -134,7 +134,7 @@ churn-prediction/
 │   └── fig1~fig6_*.png             # 6 张可视化图
 └── report/
     ├── analysis_report.html        # 在线分析报告（点开即看）
-    ├── 项目分析报告.docx           # 完整项目分析报告
+    ├── 项目分析报告.docx           # 企业级商业分析报告（执行摘要 / 口径治理 / 选型结论 / 落地建议 / 局限性）
     └── notebook完整输出.pdf        # 完整代码与运行结果导出
 ```
 
